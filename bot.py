@@ -13,8 +13,6 @@ from telegram.ext import (
 logging.basicConfig(level=logging.INFO)
 
 BOT_TOKEN = os.environ["BOT_TOKEN"]
-WEBHOOK_SECRET = os.environ["WEBHOOK_SECRET"]
-RENDER_URL = os.environ["RENDER_EXTERNAL_URL"].rstrip("/")
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -31,13 +29,6 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 
-async def laporan(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(
-        "Permintaan diterima.\n"
-        "Koneksi data Monitoring DLPD belum diaktifkan."
-    )
-
-
 async def tombol(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
@@ -50,30 +41,17 @@ async def tombol(update: Update, context: ContextTypes.DEFAULT_TYPE):
     }
 
     await query.message.reply_text(
-        f"Permintaan {nama.get(query.data, 'laporan')} diterima.\n"
-        "Koneksi data Monitoring DLPD belum diaktifkan."
+        f"Permintaan {nama.get(query.data)} diterima.\n"
+        "Koneksi data DLPD belum diaktifkan."
     )
 
 
 def main():
     app = Application.builder().token(BOT_TOKEN).build()
-
     app.add_handler(CommandHandler("start", start))
-    app.add_handler(CommandHandler("kwh_turun", laporan))
-    app.add_handler(CommandHandler("kwh_naik", laporan))
-    app.add_handler(CommandHandler("kwh_nol", laporan))
-    app.add_handler(CommandHandler("jam_nyala", laporan))
     app.add_handler(CallbackQueryHandler(tombol))
-
-    app.run_webhook(
-        listen="0.0.0.0",
-        port=int(os.environ.get("PORT", 10000)),
-        url_path="webhook",
-        webhook_url=f"{RENDER_URL}/webhook",
-        secret_token=WEBHOOK_SECRET,
-    )
+    app.run_polling()
 
 
 if __name__ == "__main__":
     main()
-    
